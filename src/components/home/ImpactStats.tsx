@@ -16,6 +16,10 @@ import type { HomeStats } from "./stats";
 
 type ImpactStatsProps = {
   stats: HomeStats;
+  eyebrow?: string;
+  accent?: string;
+  linkHref?: string;
+  linkLabel?: string;
 };
 
 type StatItem = {
@@ -48,7 +52,13 @@ const whyChooseUs = [
 ] as const;
 
 // Dark Impact section: real stats, arch photo, Why Choose Us accordion.
-const ImpactStats = ({ stats }: ImpactStatsProps) => {
+const ImpactStats = ({
+  stats,
+  eyebrow = "Our impact",
+  accent = "Big Change.",
+  linkHref = "/about-us",
+  linkLabel = "See our story",
+}: ImpactStatsProps) => {
   const items: StatItem[] = [
     {
       value: String(stats.totalEvents),
@@ -89,14 +99,14 @@ const ImpactStats = ({ stats }: ImpactStatsProps) => {
             <div>
               <p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
                 <span aria-hidden="true" className="h-px w-6 bg-gold" />
-                Our impact
+                {eyebrow}
               </p>
               <h2
                 id="impact-heading"
                 className="mt-4 font-serif text-4xl leading-[1.1] sm:text-5xl"
               >
                 Small Actions.
-                <span className="block italic text-gold">Big Change.</span>
+                <span className="block italic text-gold">{accent}</span>
               </h2>
               <p className="mt-4 max-w-md text-sm leading-7 text-cream/75 sm:text-base">
                 Every hour volunteered brings us closer to a kinder, greener
@@ -178,10 +188,10 @@ const ImpactStats = ({ stats }: ImpactStatsProps) => {
               </div>
 
               <Link
-                href="/about-us"
+                href={linkHref}
                 className="group mt-6 inline-flex items-center gap-2 rounded-full border border-cream/30 px-5 py-2.5 text-sm font-bold transition hover:border-gold hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
               >
-                See our story
+                {linkLabel}
                 <ArrowRight
                   aria-hidden="true"
                   className="h-4 w-4 transition-transform group-hover:translate-x-0.5"

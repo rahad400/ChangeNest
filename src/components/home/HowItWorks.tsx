@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { HeartHandshake, Search, UsersRound, type LucideIcon } from "lucide-react";
 import { SectionHeading } from "./ui";
 
@@ -36,24 +37,36 @@ const steps: Step[] = [
   },
 ];
 
+type HowItWorksProps = {
+  eyebrow?: string;
+  title?: ReactNode;
+  description?: string;
+};
+
 // How It Works: 3 step card, majher ta dark forest highlighted.
-const HowItWorks = () => {
+const HowItWorks = ({
+  eyebrow = "How it works",
+  title,
+  description = "Joining a volunteer event is easy. Here is how you can get started in just a few steps.",
+}: HowItWorksProps) => {
   return (
     <section aria-labelledby="how-heading" className="bg-canvas py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           id="how-heading"
-          eyebrow="How it works"
+          eyebrow={eyebrow}
           align="center"
           title={
-            <>
-              Get Involved in{" "}
-              <span className="italic text-leaf dark:text-moss">
-                3 Simple Steps
-              </span>
-            </>
+            title ?? (
+              <>
+                Get Involved in{" "}
+                <span className="italic text-leaf dark:text-moss">
+                  3 Simple Steps
+                </span>
+              </>
+            )
           }
-          description="Joining a volunteer event is easy. Here is how you can get started in just a few steps."
+          description={description}
         />
 
         <ol className="mt-12 grid gap-5 md:grid-cols-3">
