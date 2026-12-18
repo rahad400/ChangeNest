@@ -1,110 +1,195 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ShieldCheck } from "lucide-react";
-import { impactStats } from "./data";
+import {
+  ArrowRight,
+  CalendarDays,
+  Check,
+  LayoutGrid,
+  MapPin,
+  Plus,
+  Sprout,
+  UsersRound,
+  type LucideIcon,
+} from "lucide-react";
+import storyTeam from "@/app/assets/home/story-3.jpg";
+import type { HomeStats } from "./stats";
 
-const ImpactStats = () => {
+type ImpactStatsProps = {
+  stats: HomeStats;
+};
+
+type StatItem = {
+  value: string;
+  label: string;
+  icon: LucideIcon;
+};
+
+const whyChooseUs = [
+  {
+    title: "Verified events & organizers",
+    answer:
+      "Every listing shows the organizer, venue, date, and what volunteers should expect — clear before you join.",
+  },
+  {
+    title: "Flexible & local opportunities",
+    answer:
+      "Filter by cause and city to find events that fit your schedule, from a single morning to a full day.",
+  },
+  {
+    title: "Track your impact",
+    answer:
+      "Your joined events stay in your dashboard, so you can see the community work you have been part of.",
+  },
+  {
+    title: "Community of changemakers",
+    answer:
+      "Meet neighbours who care about the same causes and turn one afternoon into lasting connections.",
+  },
+] as const;
+
+// Dark Impact section: real stats, arch photo, Why Choose Us accordion.
+const ImpactStats = ({ stats }: ImpactStatsProps) => {
+  const items: StatItem[] = [
+    {
+      value: String(stats.totalEvents),
+      label: "Events listed",
+      icon: CalendarDays,
+    },
+    {
+      value: `${stats.volunteerSpots}+`,
+      label: "Volunteer spots",
+      icon: UsersRound,
+    },
+    {
+      value: String(stats.categories),
+      label: "Causes covered",
+      icon: LayoutGrid,
+    },
+    {
+      value: String(stats.cities),
+      label: "Cities reached",
+      icon: MapPin,
+    },
+  ];
+
   return (
-    <section
-      aria-labelledby="impact-heading"
-      className="relative isolate overflow-hidden border-y border-ink/10 bg-surface py-16 text-ink transition-colors duration-200 dark:border-transparent dark:bg-navy dark:text-white sm:py-20 lg:py-24"
-    >
-      {/* Emerald glow and light grid adapting to light and dark themes */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-32 top-1/2 -z-10 h-[30rem] w-[30rem] -translate-y-1/2 rounded-full bg-brand/10 blur-3xl dark:bg-brand/15"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 opacity-30 dark:opacity-40"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, color-mix(in srgb, var(--color-ink) 5%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--color-ink) 5%, transparent) 1px, transparent 1px)",
-          backgroundSize: "72px 72px",
-          maskImage: "radial-gradient(ellipse at center, black, transparent 78%)",
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand/40 to-transparent"
-      />
+    <section aria-labelledby="impact-heading" className="bg-canvas py-6 sm:py-10">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="relative overflow-hidden rounded-[2rem] bg-forest text-cream shadow-2xl shadow-forest/25 dark:bg-forest-deep">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full border border-gold/15"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-32 right-1/3 h-80 w-80 rounded-full bg-leaf/20 blur-3xl"
+          />
 
-      <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[0.82fr_1.18fr] lg:items-center lg:gap-16 lg:px-8">
-        <div className="max-w-xl">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <p className="inline-flex items-center gap-2 rounded-full border border-brand/20 bg-brand/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-brand">
-              <span
-                aria-hidden="true"
-                className="h-1.5 w-1.5 rounded-full bg-brand"
-              />
-              Our impact in numbers
-            </p>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-canvas px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-ink/50 dark:border-white/10 dark:bg-white/5 dark:text-white/40">
-              Demo figures
-            </span>
-          </div>
-
-          <h2
-            id="impact-heading"
-            className="mt-5 text-balance text-3xl font-bold tracking-tight text-ink dark:text-white sm:text-4xl lg:text-[2.75rem] lg:leading-[1.08]"
-          >
-            Good hours add up to{" "}
-            <span className="font-serif font-normal italic text-brand">
-              real change.
-            </span>
-          </h2>
-
-          <p className="mt-5 text-sm leading-7 text-ink/65 dark:text-white/60 sm:text-base">
-            Behind every number is a weekend given away, a neighbour helped, and
-            a community that trusts its own people a little more.
-          </p>
-
-          <div className="mt-7 flex items-start gap-3 rounded-2xl border border-ink/10 bg-canvas/80 p-4 dark:border-white/10 dark:bg-white/[0.04]">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand/15 text-brand">
-              <ShieldCheck aria-hidden="true" className="h-4 w-4" />
-            </span>
-            <p className="text-xs leading-5 text-ink/60 dark:text-white/45">
-              These are demonstration figures for the homepage preview. Live
-              platform numbers will replace them once event data is connected.
-            </p>
-          </div>
-
-          <Link
-            href="/about-us"
-            className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-brand transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 dark:hover:text-white"
-          >
-            How we think about impact
-            <ArrowRight aria-hidden="true" className="h-4 w-4" />
-          </Link>
-        </div>
-
-        <dl className="grid grid-cols-2 gap-3 sm:gap-4">
-          {impactStats.map(({ value, suffix, label, detail, icon: Icon }) => (
-            <div
-              key={label}
-              className="group relative overflow-hidden rounded-[1.5rem] border border-ink/10 bg-canvas/80 p-5 backdrop-blur transition-colors hover:border-brand/30 hover:bg-surface dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-brand/30 dark:hover:bg-white/[0.07] sm:p-6"
-            >
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-brand/10 blur-2xl transition-opacity group-hover:opacity-80"
-              />
-
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/15 text-brand">
-                <Icon aria-hidden="true" className="h-5 w-5" />
-              </span>
-
-              <dd className="mt-5 text-3xl font-bold tracking-tight text-ink dark:text-white sm:text-4xl">
-                {value}
-                {suffix ? <span className="text-brand">{suffix}</span> : null}
-              </dd>
-              <dt className="mt-1 text-sm font-semibold text-ink/80 dark:text-white/85">
-                {label}
-              </dt>
-              <p className="mt-2 hidden text-xs leading-5 text-ink/50 dark:text-white/45 sm:block">
-                {detail}
+          <div className="relative grid gap-10 p-7 sm:p-10 lg:grid-cols-[1.05fr_0.8fr_1fr] lg:gap-12 lg:p-12">
+            <div>
+              <p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
+                <span aria-hidden="true" className="h-px w-6 bg-gold" />
+                Our impact
               </p>
+              <h2
+                id="impact-heading"
+                className="mt-4 font-serif text-4xl leading-[1.1] sm:text-5xl"
+              >
+                Small Actions.
+                <span className="block italic text-gold">Big Change.</span>
+              </h2>
+              <p className="mt-4 max-w-md text-sm leading-7 text-cream/75 sm:text-base">
+                Every hour volunteered brings us closer to a kinder, greener
+                and stronger world — one event, one connection, one community
+                at a time.
+              </p>
+
+              <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-6">
+                {items.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <div key={item.label}>
+                      <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-cream/60">
+                        <Icon aria-hidden="true" className="h-3.5 w-3.5 text-gold" />
+                        {item.label}
+                      </dt>
+                      <dd className="mt-1 font-serif text-4xl text-cream">
+                        {item.value}
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+
+              <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-cream/80">
+                {["Free to join", "No experience needed", "Events near you"].map(
+                  (point) => (
+                    <li key={point} className="inline-flex items-center gap-1.5">
+                      <Check aria-hidden="true" className="h-3.5 w-3.5 text-gold" />
+                      {point}
+                    </li>
+                  ),
+                )}
+              </ul>
             </div>
-          ))}
-        </dl>
+
+            <div className="relative mx-auto w-full max-w-sm lg:max-w-none">
+              <div className="relative aspect-[4/4.6] overflow-hidden rounded-t-[999px] rounded-b-[1.75rem] ring-1 ring-cream/20">
+                <Image
+                  src={storyTeam}
+                  alt="Volunteers smiling together during a community event."
+                  fill
+                  loading="lazy"
+                  sizes="(min-width: 1024px) 28vw, 80vw"
+                  className="object-cover"
+                />
+              </div>
+              <div className="absolute -bottom-4 left-1/2 w-[88%] -translate-x-1/2 rounded-2xl bg-cream p-4 text-forest shadow-xl">
+                <p className="flex items-center gap-2 text-sm font-bold">
+                  <Sprout aria-hidden="true" className="h-4 w-4 text-leaf" />
+                  Together we grow
+                </p>
+                <p className="mt-0.5 text-xs text-stone">
+                  Planting hope, one event at a time.
+                </p>
+              </div>
+            </div>
+
+            <div className="pt-4 lg:pt-0">
+              <h3 className="font-serif text-2xl">Why Choose Us</h3>
+              <p className="mt-2 text-sm leading-6 text-cream/70">
+                Everything you need to volunteer with confidence.
+              </p>
+
+              <div className="mt-5 divide-y divide-cream/15 border-y border-cream/15">
+                {whyChooseUs.map((item, index) => (
+                  <details key={item.title} open={index === 0} className="group">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-left text-sm font-bold transition hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold [&::-webkit-details-marker]:hidden">
+                      {item.title}
+                      <span className="faq-plus flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-cream/25 transition-transform duration-300">
+                        <Plus aria-hidden="true" className="h-4 w-4" />
+                      </span>
+                    </summary>
+                    <p className="pb-4 text-sm leading-6 text-cream/70">
+                      {item.answer}
+                    </p>
+                  </details>
+                ))}
+              </div>
+
+              <Link
+                href="/about-us"
+                className="group mt-6 inline-flex items-center gap-2 rounded-full border border-cream/30 px-5 py-2.5 text-sm font-bold transition hover:border-gold hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+              >
+                See our story
+                <ArrowRight
+                  aria-hidden="true"
+                  className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                />
+              </Link>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

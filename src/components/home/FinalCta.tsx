@@ -1,101 +1,87 @@
 import Link from "next/link";
-import { ArrowRight, HeartHandshake, Plus, Sparkles } from "lucide-react";
-import { finalCta } from "./data";
-import {
-  arrowStyles,
-  primaryButtonStyles,
-  secondaryButtonStyles,
-} from "./ui";
+import { ArrowRight, Check, Sprout } from "lucide-react";
 
+const marqueeWords = [
+  "Volunteer",
+  "Give",
+  "Connect",
+  "Grow",
+  "Volunteer",
+  "Give",
+  "Connect",
+  "Grow",
+] as const;
+
+// Final CTA: wave marquee line + boro headline + Join button.
 const FinalCta = () => {
   return (
-    <section
-      aria-labelledby="final-cta-heading"
-      className="bg-canvas pb-16 sm:pb-20 lg:pb-24"
-    >
+    <section aria-labelledby="final-cta-heading" className="bg-canvas pb-16 pt-4 sm:pb-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="relative isolate overflow-hidden rounded-[2.5rem] bg-navy px-6 py-14 text-center text-white shadow-2xl shadow-navy/15 sm:px-10 sm:py-16 lg:py-20">
+        <div className="relative overflow-hidden rounded-[2rem] bg-forest text-center text-cream shadow-2xl shadow-forest/25 dark:bg-forest-deep">
+          {/* Marquee strip — CSS transform animation, page slow kore na. */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-0 -z-10 h-72 w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand/20 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-10 opacity-30"
-            style={{
-              backgroundImage:
-                "linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)",
-              backgroundSize: "64px 64px",
-              maskImage:
-                "radial-gradient(ellipse at center, black, transparent 72%)",
-            }}
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 -right-16 h-64 w-64 rounded-full border-[22px] border-brand/10"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -left-20 top-16 h-48 w-48 rounded-full border-[18px] border-white/5"
-          />
-
-          <p className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.16em] text-brand">
-            <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
-            Start where you are
-          </p>
-
-          <h2
-            id="final-cta-heading"
-            className="mx-auto mt-6 max-w-3xl text-balance text-3xl font-bold tracking-[-0.04em] sm:text-4xl lg:text-5xl"
+            className="relative -rotate-1 scale-[1.02] overflow-hidden border-y border-gold/25 bg-forest-deep/60 py-2.5"
           >
-            {finalCta.title.split(" ").map((word, index) =>
-              word.toLowerCase() === "big" ? (
+            <div className="marquee-track flex w-max items-center gap-8 pr-8">
+              {[...marqueeWords, ...marqueeWords].map((word, index) => (
                 <span
                   key={`${word}-${index}`}
-                  className="font-serif font-normal italic text-brand"
+                  className="inline-flex items-center gap-8 font-serif text-lg italic tracking-wide text-gold"
                 >
-                  {word}{" "}
+                  {word}
+                  <Sprout className="h-4 w-4 text-moss" />
                 </span>
-              ) : (
-                <span key={`${word}-${index}`}>{word} </span>
-              ),
-            )}
-          </h2>
-
-          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-white/60 sm:text-base">
-            {finalCta.description}
-          </p>
-
-          <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-            <Link href="/upcoming-event" className={primaryButtonStyles}>
-              Explore events
-              <ArrowRight aria-hidden="true" className={arrowStyles} />
-            </Link>
-
-            <Link
-              href="/create-event"
-              className={`${secondaryButtonStyles} border-white/15 bg-white/5 text-white hover:border-white/30 hover:bg-white/10 hover:text-white`}
-            >
-              <Plus aria-hidden="true" className="h-4 w-4" />
-              Create an event
-            </Link>
+              ))}
+            </div>
           </div>
 
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 text-xs text-white/40 sm:flex-row sm:gap-6">
-            <span className="inline-flex items-center gap-1.5">
-              <HeartHandshake aria-hidden="true" className="h-3.5 w-3.5 text-brand" />
-              Free to join
-            </span>
-            <span
+          <div className="relative px-6 py-14 sm:px-10 sm:py-16">
+            <div
               aria-hidden="true"
-              className="hidden h-1 w-1 rounded-full bg-white/20 sm:block"
+              className="pointer-events-none absolute left-1/2 top-0 h-64 w-64 -translate-x-1/2 rounded-full bg-leaf/25 blur-3xl"
             />
-            <span>Free to host</span>
-            <span
-              aria-hidden="true"
-              className="hidden h-1 w-1 rounded-full bg-white/20 sm:block"
-            />
-            <span>No experience needed</span>
+            <h2
+              id="final-cta-heading"
+              className="relative mx-auto max-w-2xl font-serif text-4xl leading-[1.12] sm:text-5xl"
+            >
+              Ready to Make a{" "}
+              <span className="italic text-gold">Difference?</span>
+            </h2>
+            <p className="relative mx-auto mt-4 max-w-xl text-sm leading-7 text-cream/75 sm:text-base">
+              Your time, skills and heart can change lives. Join ChangeNest
+              today and be part of something bigger.
+            </p>
+
+            <div className="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+              <Link
+                href="/sign-up"
+                className="group inline-flex items-center justify-center gap-2 rounded-full bg-gold px-7 py-3.5 text-sm font-bold text-forest-deep shadow-lg shadow-gold/25 transition hover:-translate-y-0.5 hover:bg-[#f0c678] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-forest motion-reduce:transform-none"
+              >
+                Join ChangeNest — It&apos;s Free
+                <ArrowRight
+                  aria-hidden="true"
+                  className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                />
+              </Link>
+              <Link
+                href="/upcoming-event"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-cream/35 px-7 py-3.5 text-sm font-bold text-cream transition hover:-translate-y-0.5 hover:border-gold hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-forest motion-reduce:transform-none"
+              >
+                Explore Events
+              </Link>
+            </div>
+
+            <ul className="relative mt-7 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs font-semibold text-cream/75">
+              {["Free to join", "No experience needed", "Cancel anytime"].map(
+                (point) => (
+                  <li key={point} className="inline-flex items-center gap-1.5">
+                    <Check aria-hidden="true" className="h-3.5 w-3.5 text-gold" />
+                    {point}
+                  </li>
+                ),
+              )}
+            </ul>
           </div>
         </div>
       </div>

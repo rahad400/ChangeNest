@@ -1,109 +1,113 @@
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { categories, type CategoryId } from "./data";
+import eventAnimals from "@/app/assets/home/event-animals.jpg";
+import eventAwareness from "@/app/assets/home/event-awareness.jpg";
+import eventCleanup from "@/app/assets/home/event-cleanup.jpg";
+import eventCommunity from "@/app/assets/home/event-community.jpg";
+import eventDisaster from "@/app/assets/home/event-disaster.jpg";
+import eventEducation from "@/app/assets/home/event-education.jpg";
+import eventHealth from "@/app/assets/home/event-health.jpg";
+import heroInset from "@/app/assets/home/hero-inset.jpg";
+import type { CategoryId, IEvent } from "@/types";
+import { categories } from "./data";
 import { SectionHeading } from "./ui";
-import type { IEvent } from "@/types";
 
 type CategoryGridProps = {
   events: IEvent[];
 };
 
+const categoryImages: Record<CategoryId, StaticImageData> = {
+  environment: eventCleanup,
+  healthcare: eventHealth,
+  education: eventEducation,
+  charity: heroInset,
+  "community-service": eventCommunity,
+  "disaster-relief": eventDisaster,
+  "animal-welfare": eventAnimals,
+  "social-awareness": eventAwareness,
+};
+
+// Explore by Category: image card, real event count, click -> category page.
 const CategoryGrid = ({ events }: CategoryGridProps) => {
-  // Count backend er real event theke hiseb hoy, demo data theke na.
-  const countByCategory = (categoryId: CategoryId) =>
-    events.filter((event) => event.values.categoryId === categoryId).length;
+  const counts = new Map<string, number>();
+  for (const event of events) {
+    counts.set(
+      event.values.categoryId,
+      (counts.get(event.values.categoryId) ?? 0) + 1,
+    );
+  }
 
   return (
-    <section
-      id="categories"
-      aria-labelledby="categories-heading"
-      className="scroll-mt-24 bg-canvas py-14 sm:py-16 lg:py-20"
-    >
+    <section aria-labelledby="categories-heading" className="bg-canvas py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           id="categories-heading"
-          eyebrow="Explore causes"
+          eyebrow="Browse causes"
           title={
             <>
-              Find the cause that{" "}
-              <span className="font-serif font-normal italic text-brand">
-                fits your week.
-              </span>
+              Explore by{" "}
+              <span className="italic text-leaf dark:text-moss">Category</span>
             </>
           }
-          description="Pick a cause to see every event supporting it. Browsing is always free, and you can change your mind as often as you like."
+          description="Find the cause closest to your heart and start making a difference today."
           action={
             <Link
               href="/upcoming-event"
-              className="group inline-flex items-center gap-2 text-sm font-semibold text-brand transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+              className="group inline-flex items-center gap-2 text-sm font-bold text-forest transition hover:text-leaf dark:text-moss"
             >
-              Browse all events
+              View all events
               <ArrowRight
                 aria-hidden="true"
-                className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none"
+                className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
               />
             </Link>
           }
         />
 
-        <div className="mt-8 flex flex-wrap items-center gap-2">
-          <Link
-            href="/upcoming-event"
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-ink/10 bg-surface px-3.5 py-1.5 text-xs font-semibold text-ink/55 transition hover:border-brand/30 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-          >
-            All categories
-          </Link>
-          <p className="text-xs text-ink/45">
-            {events.length} {events.length === 1 ? "event" : "events"} live
-            right now
-          </p>
-        </div>
-
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {categories.map(
-            ({ id, label, description, icon: Icon, tone, dot }) => {
-              const count = countByCategory(id);
-
-              return (
+        <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {categories.map((category) => {
+            const count = counts.get(category.id) ?? 0;
+            const Icon = category.icon;
+            return (
+              <li key={category.id}>
                 <Link
-                  key={id}
-                  href={`/categories/${id}`}
-                  className="group relative flex h-full min-w-0 flex-col items-start rounded-[1.5rem] border border-ink/10 bg-surface p-5 text-left transition duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-lg hover:shadow-navy/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 motion-reduce:transform-none"
+                  href={`/categories/${category.id}`}
+                  className="group relative block aspect-[4/4.6] overflow-hidden rounded-[1.5rem] shadow-sm shadow-forest/10 ring-1 ring-forest/5 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-forest/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf motion-reduce:transform-none sm:aspect-[4/4.2]"
                 >
-                  <span className="flex w-full items-start justify-between gap-2">
-                    <span
-                      className={`flex h-11 w-11 items-center justify-center rounded-2xl ${tone}`}
-                    >
-                      <Icon aria-hidden="true" className="h-5 w-5" />
+                  <Image
+                    src={categoryImages[category.id]}
+                    alt=""
+                    fill
+                    loading="lazy"
+                    sizes="(min-width: 1024px) 25vw, 50vw"
+                    className="object-cover transition duration-500 group-hover:scale-105 motion-reduce:transform-none"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-forest-deep/85 via-forest-deep/20 to-transparent"
+                  />
+                  <span className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-cream/90 text-forest transition group-hover:bg-gold">
+                    <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+                  </span>
+                  <span className="absolute inset-x-0 bottom-0 p-4 text-cream sm:p-5">
+                    <span className="flex items-center gap-2">
+                      <Icon aria-hidden="true" className="h-4 w-4 text-gold" />
+                      <span className="font-serif text-xl leading-tight sm:text-2xl">
+                        {category.label}
+                      </span>
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded-full border border-ink/5 bg-canvas px-2 py-1 text-[9px] font-bold uppercase tracking-[0.1em] text-ink/40">
-                      <span
-                        aria-hidden="true"
-                        className={`h-1 w-1 rounded-full ${dot}`}
-                      />
-                      {count} {count === 1 ? "event" : "events"}
+                    <span className="mt-1 block text-xs font-medium text-cream/80">
+                      {count > 0
+                        ? `${count} event${count === 1 ? "" : "s"} listed`
+                        : "Be the first to host one"}
                     </span>
-                  </span>
-
-                  <span className="mt-4 block text-sm font-bold tracking-tight text-ink">
-                    {label}
-                  </span>
-                  <span className="mt-1.5 block text-xs leading-5 text-ink/50">
-                    {description}
-                  </span>
-
-                  <span className="mt-auto flex w-full items-center justify-between pt-4 text-[11px] font-semibold text-brand">
-                    <span>Explore</span>
-                    <ArrowUpRight
-                      aria-hidden="true"
-                      className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transform-none"
-                    />
                   </span>
                 </Link>
-              );
-            },
-          )}
-        </div>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

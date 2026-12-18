@@ -4,13 +4,29 @@
 /* Class-based dark mode. Toggle html er upor .dark class add/remove kore. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ChangeNest er brand colors. Ekhane change korle pura site e update hobe. */
+/*
+ * ChangeNest brand identity — pura site e ek-i forest/cream/gold palette.
+ * Ekhane change korle sob page e update hobe.
+ */
 @theme {
-  --color-brand: #16a34a;
-  --color-ink: #0f172a;
-  --color-canvas: #f8fafc;
+  --color-brand: #173f35;
+  --color-ink: #26332d;
+  --color-canvas: #f7f8f3;
   --color-surface: #ffffff;
-  --color-navy: #0f172a;
+  --color-navy: #102e26;
+
+  --color-forest: #173f35;
+  --color-forest-deep: #102e26;
+  --color-leaf: #2f7d4f;
+  --color-moss: #6b9b70;
+  --color-cream: #f7f8f3;
+  --color-paper: #ffffff;
+  --color-charcoal: #26332d;
+  --color-gold: #e7b85c;
+  --color-ochre: #8a6420;
+  --color-stone: #718078;
+  --color-line: #e5eae5;
+
   --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
 }
 
@@ -18,24 +34,35 @@
   color-scheme: light;
 }
 
-/* Dark theme e text ar page/card background swap hobe. Navy always dark thake. */
+/* Dark theme: govir forest background, soft sage accent — text readable thake. */
 .dark {
   color-scheme: dark;
-  --color-brand: #22c55e;
-  --color-ink: #e2e8f0;
-  --color-canvas: #0b1220;
-  --color-surface: #111827;
+  --color-brand: #9ccaa4;
+  --color-leaf: #7fce9a;
+  --color-ink: #e8ede9;
+  --color-canvas: #0e1613;
+  --color-surface: #16211d;
+  --color-navy: #0b1410;
+  --color-stone: #9cb0a5;
+  --color-line: #2a3a33;
 }
 
-/* Hero icon er halka up-down animation. */
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
+/* Home page scope — ekhon pura site-i same palette, class ta compatibility-r jonno ache. */
+.home-theme {
+  --color-brand: var(--color-forest);
+  --color-ink: var(--color-charcoal);
+  --color-canvas: var(--color-cream);
+  --color-surface: var(--color-paper);
+  --color-navy: var(--color-forest-deep);
+}
+
+.dark .home-theme {
+  --color-brand: #9ccaa4;
+  --color-ink: #e8ede9;
+  --color-canvas: #0e1613;
+  --color-surface: #16211d;
+  --color-navy: #0b1410;
+  --color-stone: #9cb0a5;
 }
 
 /* Hero content load howar somoy niche theke halka upor e uthbe. */
@@ -50,23 +77,41 @@
   }
 }
 
-/* Hero background er soft glow dhime dhime move korbe. */
-@keyframes drift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(-24px, 20px, 0) scale(1.06);
-  }
-}
-
-/* Ei class ta diye hero content er entrance animation hobe. */
 .rise-in {
   animation: rise-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Native FAQ details open hole plus icon rotate hobe. */
+/* Floating pill tag gulo halka up-down korbe. */
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.float-soft {
+  animation: float-soft 5s ease-in-out infinite;
+}
+
+/* Final CTA wave marquee — shudhu transform, tai slow hoy na. */
+@keyframes marquee-slide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  animation: marquee-slide 28s linear infinite;
+  will-change: transform;
+}
+
+/* Native FAQ/accordion details open hole plus icon rotate hobe. */
 details[open] .faq-plus {
   transform: rotate(45deg);
 }
@@ -86,7 +131,9 @@ details[open] .faq-plus {
 
 /* Reduced motion prefer korle animation bondho hobe. */
 @media (prefers-reduced-motion: reduce) {
-  .rise-in {
+  .rise-in,
+  .float-soft,
+  .marquee-track {
     animation: none;
   }
 

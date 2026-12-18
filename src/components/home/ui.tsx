@@ -32,59 +32,47 @@ export const SectionHeading = ({
           : "sm:flex-row sm:items-end sm:justify-between"
       } ${className}`}
     >
-      <div className={centered ? "max-w-2xl" : "max-w-2xl"}>
-        <div
-          className={`flex flex-wrap items-center gap-2.5 ${
+      <div className="max-w-2xl">
+        <p
+          className={`inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-leaf dark:text-moss ${
             centered ? "justify-center" : ""
           }`}
         >
-          <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">
-            <span
-              aria-hidden="true"
-              className="h-1.5 w-1.5 rounded-full bg-brand"
-            />
-            {eyebrow}
-          </p>
-          {demo ? <DemoTag label={demo} /> : null}
-        </div>
+          <span aria-hidden="true" className="h-px w-6 bg-gold" />
+          {eyebrow}
+          <span aria-hidden="true" className="h-px w-6 bg-gold" />
+          {demo ? <span className="normal-case tracking-normal text-stone">({demo})</span> : null}
+        </p>
 
         <h2
           id={id}
-          className="mt-4 text-balance text-3xl font-bold tracking-[-0.035em] text-ink sm:text-4xl lg:text-[2.75rem] lg:leading-[1.08]"
+          className="mt-4 text-balance font-serif text-4xl font-normal leading-[1.08] tracking-tight text-ink sm:text-5xl"
         >
           {title}
         </h2>
 
         {description ? (
-          <p className="mt-4 max-w-xl text-sm leading-7 text-ink/60 sm:text-base">
+          <p className="mt-4 max-w-xl text-sm leading-7 text-stone sm:text-base">
             {description}
           </p>
         ) : null}
       </div>
 
-      {action ? (
-        <div className={`shrink-0 ${centered ? "mt-1" : ""}`}>{action}</div>
-      ) : null}
+      {action ? <div className="shrink-0">{action}</div> : null}
     </div>
   );
 };
 
-// Demo content ke subtly label kore, jate misleading na hoy.
-export const DemoTag = ({ label = "Demo content" }: { label?: string }) => (
-  <span className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-surface px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-ink/40">
-    <span aria-hidden="true" className="h-1 w-1 rounded-full bg-brand/60" />
-    {label}
-  </span>
-);
-
+// Gold primary button — hero ar CTA te use hoy.
 export const primaryButtonStyles =
-  "group inline-flex items-center justify-center gap-2 rounded-full bg-brand px-6 py-3.5 text-sm font-semibold text-navy shadow-lg shadow-brand/20 transition duration-300 hover:-translate-y-0.5 hover:bg-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-canvas motion-reduce:transform-none";
+  "group inline-flex items-center justify-center gap-2 rounded-full bg-gold px-6 py-3.5 text-sm font-bold text-forest-deep shadow-lg shadow-gold/25 transition duration-300 hover:-translate-y-0.5 hover:bg-[#f0c678] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf focus-visible:ring-offset-2 focus-visible:ring-offset-canvas active:translate-y-0 motion-reduce:transform-none";
 
+// Forest outline button.
 export const secondaryButtonStyles =
-  "group inline-flex items-center justify-center gap-2 rounded-full border border-ink/15 bg-surface px-6 py-3.5 text-sm font-semibold text-ink transition duration-300 hover:-translate-y-0.5 hover:border-brand/40 hover:bg-brand/5 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-canvas motion-reduce:transform-none";
+  "group inline-flex items-center justify-center gap-2 rounded-full border border-forest/25 bg-surface px-6 py-3.5 text-sm font-bold text-forest transition duration-300 hover:-translate-y-0.5 hover:border-forest hover:bg-forest hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf focus-visible:ring-offset-2 focus-visible:ring-offset-canvas active:translate-y-0 dark:border-moss/40 dark:text-moss dark:hover:bg-moss dark:hover:text-forest-deep motion-reduce:transform-none";
 
 export const arrowStyles =
   "h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transform-none";
 
 export const cardStyles =
-  "rounded-[2rem] border border-ink/10 bg-surface shadow-sm shadow-navy/5";
+  "rounded-[1.75rem] border border-line bg-surface shadow-sm shadow-forest/5";

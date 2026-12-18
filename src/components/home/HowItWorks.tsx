@@ -1,94 +1,102 @@
-import Link from "next/link";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
-import { howItWorksSteps } from "./data";
+import { HeartHandshake, Search, UsersRound, type LucideIcon } from "lucide-react";
 import { SectionHeading } from "./ui";
 
+type Step = {
+  number: string;
+  title: string;
+  description: string;
+  icon: LucideIcon;
+  highlighted: boolean;
+};
+
+const steps: Step[] = [
+  {
+    number: "01",
+    title: "Find an Event",
+    description:
+      "Browse by cause, city, or the kind of afternoon you want to have. Every listing shows time, venue, and spots.",
+    icon: Search,
+    highlighted: false,
+  },
+  {
+    number: "02",
+    title: "Join as Volunteer",
+    description:
+      "Sign up in seconds, join the event, and arrive knowing exactly what to expect and what to bring.",
+    icon: UsersRound,
+    highlighted: true,
+  },
+  {
+    number: "03",
+    title: "Make an Impact",
+    description:
+      "Show up as you are, lend a hand, and leave with a story — plus a community that remembers you.",
+    icon: HeartHandshake,
+    highlighted: false,
+  },
+];
+
+// How It Works: 3 step card, majher ta dark forest highlighted.
 const HowItWorks = () => {
   return (
-    <section
-      aria-labelledby="how-it-works-heading"
-      className="border-y border-ink/5 bg-surface py-16 sm:py-20 lg:py-24"
-    >
+    <section aria-labelledby="how-heading" className="bg-canvas py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          id="how-it-works-heading"
-          align="center"
+          id="how-heading"
           eyebrow="How it works"
+          align="center"
           title={
             <>
-              From curious to{" "}
-              <span className="font-serif font-normal italic text-brand">
-                contributing
-              </span>{" "}
-              in three steps.
+              Get Involved in{" "}
+              <span className="italic text-leaf dark:text-moss">
+                3 Simple Steps
+              </span>
             </>
           }
-          description="No lengthy application, no special skills required. Just find something that feels right and take the first step."
+          description="Joining a volunteer event is easy. Here is how you can get started in just a few steps."
         />
 
-        <div className="relative mt-14">
-          {/* Desktop connector line. Icons er pichone subtle dashed line. */}
-          <div
-            aria-hidden="true"
-            className="absolute left-[17%] right-[17%] top-8 hidden border-t border-dashed border-ink/15 lg:block"
-          />
-
-          <ol className="relative grid gap-10 sm:grid-cols-3 sm:gap-6 lg:gap-10">
-            {howItWorksSteps.map(
-              ({ title, description, icon: Icon, points }, index) => (
-                <li
-                  key={title}
-                  className="flex flex-col items-center text-center"
+        <ol className="mt-12 grid gap-5 md:grid-cols-3">
+          {steps.map((step) => {
+            const Icon = step.icon;
+            return (
+              <li
+                key={step.number}
+                className={`relative overflow-hidden rounded-[1.75rem] p-7 transition duration-300 hover:-translate-y-1 motion-reduce:transform-none ${
+                  step.highlighted
+                    ? "bg-forest text-cream shadow-xl shadow-forest/25 dark:bg-moss dark:text-forest-deep"
+                    : "border border-line bg-surface shadow-sm shadow-forest/5"
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`absolute right-5 top-4 font-serif text-4xl ${
+                    step.highlighted ? "text-gold/70" : "text-gold/60"
+                  }`}
                 >
-                  <span className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-brand/15 bg-brand/10 text-brand shadow-sm shadow-brand/10">
-                    <Icon aria-hidden="true" className="h-6 w-6" />
-                    <span className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-navy text-[10px] font-bold text-white ring-4 ring-surface">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                  </span>
-
-                  <h3 className="mt-6 text-lg font-bold tracking-tight text-ink">
-                    {title}
-                  </h3>
-                  <p className="mt-2 max-w-xs text-sm leading-6 text-ink/55">
-                    {description}
-                  </p>
-
-                  <ul className="mt-4 space-y-2 text-left">
-                    {points.map((point) => (
-                      <li
-                        key={point}
-                        className="flex items-start gap-2 text-xs leading-5 text-ink/50"
-                      >
-                        <CheckCircle2
-                          aria-hidden="true"
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand"
-                        />
-                        {point}
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              ),
-            )}
-          </ol>
-        </div>
-
-        <div className="mt-12 flex flex-col items-center justify-center gap-3 border-t border-ink/5 pt-8 text-center sm:flex-row sm:gap-4 sm:text-left">
-          <p className="text-sm text-ink/50">
-            Most volunteers start with one event. That&apos;s enough.
-          </p>
-          <Link
-            href="/upcoming-event"
-            className="group inline-flex items-center gap-2 text-sm font-semibold text-brand transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-          >
-            Find your first event
-            <ArrowRight
-              aria-hidden="true"
-              className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none"
-            />
-          </Link>
-        </div>
+                  {step.number}
+                </span>
+                <span
+                  className={`flex h-12 w-12 items-center justify-center rounded-2xl ${
+                    step.highlighted
+                      ? "bg-gold text-forest-deep"
+                      : "bg-moss/15 text-leaf dark:text-moss"
+                  }`}
+                >
+                  <Icon aria-hidden="true" className="h-6 w-6" />
+                </span>
+                <h3 className="mt-5 font-serif text-2xl">{step.title}</h3>
+                <p
+                  className={`mt-2.5 text-sm leading-6 ${
+                    step.highlighted ? "text-cream/80 dark:text-forest-deep/80" : "text-stone"
+                  }`}
+                >
+                  {step.description}
+                </p>
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </section>
   );

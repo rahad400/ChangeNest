@@ -1,12 +1,15 @@
-import { fetchUpcomingEvents } from "@/app/lib/events";
+import type { IEvent } from "@/types";
 import CategoryGrid from "./CategoryGrid";
 import EventSearch from "./EventSearch";
 import UpcomingEvents from "./UpcomingEvents";
 
-// Ei section ta Suspense e fetch kore, tai hero sathe sathe dekha jay.
-const HomeEvents = async () => {
-  const { events, failed } = await fetchUpcomingEvents();
+type HomeEventsProps = {
+  events: IEvent[];
+  failed: boolean;
+};
 
+// Search, categories, events — ek-i real data theke, extra fetch na.
+const HomeEvents = ({ events, failed }: HomeEventsProps) => {
   return (
     <>
       <EventSearch events={events} />

@@ -19,13 +19,20 @@ export type SingleEventResult = {
 
 // Safely converts unknown backend data into a validated array of IEvent items
 const parseEvents = (data: unknown): IEvent[] =>
-  Array.isArray(data) ? data.filter(isIEvent) : [];
+  Array.isArray(data)
+    ? data.filter(isIEvent).map((event) => ({
+        ...event,
+        // Base64 image page ke vari kore dey — shudhu URL rakhi, speed er jonno.
+        image: event.image?.url ? { url: event.image.url } : null,
+      }))
+    : [];
 
-// Fetch all upcoming events (filters out events whose dates are in the past)
-export const fetchUpcomingEvents = async (): Promise<EventsResult> => {
+// Public event list 5 minute cache thake — home page fast load hoy,
+// ar notun event 5 minute er moddhe dekhay.
+export const fetchAllEvents = async (): Promise<EventsResult> => {
   try {
     const response = await fetch(eventApiUrl("upcoming-events"), {
-      cache: "no-store",
+      next: { revalidate: 300 },
     });
 
     if (!response.ok) {
@@ -33,14 +40,16 @@ export const fetchUpcomingEvents = async (): Promise<EventsResult> => {
     }
 
     const data: unknown = await response.json();
-
-    return {
-      events: parseEvents(data).filter(isUpcomingEvent),
-      failed: false,
-    };
+    return { events: parseEvents(data), failed: false };
   } catch {
     return { events: [], failed: true };
   }
+};
+
+// Fetch all upcoming events (filters out events whose dates are in the past)
+export const fetchUpcomingEvents = async (): Promise<EventsResult> => {
+  const { events, failed } = await fetchAllEvents();
+  return { events: events.filter(isUpcomingEvent), failed };
 };
 
 // Fetch a single event by its 24-character hexadecimal MongoDB ObjectId
