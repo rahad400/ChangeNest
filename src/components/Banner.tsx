@@ -27,8 +27,9 @@ type StatItem = {
   icon: LucideIcon;
 };
 
+// Reference-er moto golden-hour beach cleanup photo (Pexels, free license).
 const heroImageUrl =
-  "https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=2400&q=80";
+  "https://images.pexels.com/photos/36713500/pexels-photo-36713500/free-photo-of-volunteers-cleaning-beach-shoreline-at-sunset.jpeg?auto=compress&cs=tinysrgb&w=1920";
 
 // Design 2 hero: full-bleed photo, centered serif headline, stats strip overlap.
 const Banner = ({ stats }: BannerProps) => {
@@ -66,10 +67,11 @@ const Banner = ({ stats }: BannerProps) => {
       <div className="relative isolate overflow-hidden bg-forest-deep">
         <Image
           src={heroImageUrl}
-          alt="Volunteers packing food donations together at a community event."
+          alt="Volunteers cleaning litter from a sandy beach shoreline at golden hour, carrying trash bags."
           fill
           priority
           sizes="100vw"
+          quality={75}
           className="object-cover object-center"
         />
         {/* Dark green overlay — text readable, photo still visible. */}

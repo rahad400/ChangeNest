@@ -7,9 +7,10 @@ const nextConfig: NextConfig = {
   },
   reactCompiler: true,
   images: {
-    // Hero photo Unsplash theke optimized hoye ashe — fast load.
+    // Hero photo Pexels theke optimized hoye ashe — fast load.
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
+      { protocol: "https", hostname: "images.pexels.com" },
     ],
   },
   turbopack: {
