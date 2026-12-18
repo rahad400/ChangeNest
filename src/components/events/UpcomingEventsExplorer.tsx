@@ -1,392 +1,493 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import {
-  ArrowUpDown,
+  ArrowLeft,
+  ArrowRight,
   CalendarDays,
   CalendarPlus,
   ChevronDown,
-  Filter,
+  GraduationCap,
+  HandHeart,
+  HeartPulse,
+  LayoutGrid,
+  Leaf,
   MapPin,
+  Megaphone,
+  PawPrint,
   RotateCcw,
   Search,
   SearchX,
-  Sparkles,
+  ShieldAlert,
+  UsersRound,
   X,
+  type LucideIcon,
 } from "lucide-react";
 import { eventCategories } from "@/app/lib/event-form";
-import { getEventCategoryLabel, getEventTimestamp } from "@/app/lib/event-display";
+import { getEventCategoryLabel } from "@/app/lib/event-display";
 import UpcomingEventsCard from "@/components/events/UpcomingEeventCard";
 import type { IEvent } from "@/types";
 
-type SortOption = "date" | "latest" | "capacity";
-
 type UpcomingEventsExplorerProps = {
   initialEvents: IEvent[];
+};
+
+const PAGE_SIZE = 9;
+
+// Category tile icon — reference er moto, shudhu real category gulo dekhay.
+const categoryIcons: Record<string, LucideIcon> = {
+  environment: Leaf,
+  education: GraduationCap,
+  healthcare: HeartPulse,
+  "animal-welfare": PawPrint,
+  charity: HandHeart,
+  "community-service": UsersRound,
+  "disaster-relief": ShieldAlert,
+  "social-awareness": Megaphone,
 };
 
 const UpcomingEventsExplorer = ({ initialEvents }: UpcomingEventsExplorerProps) => {
   const searchInputId = useId();
   const categorySelectId = useId();
   const locationSelectId = useId();
-  const sortSelectId = useId();
+  const resultsRef = useRef<HTMLDivElement>(null);
 
-  // State for search and filtering
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedCity, setSelectedCity] = useState<string>("all");
-  const [sortBy, setSortBy] = useState<SortOption>("date");
+  const [page, setPage] = useState(1);
 
-  // Dynamically extract all unique cities from the available events
+  // Upcoming thakle upcoming-i, na thakle sotyi kore recent — past event ke upcoming boli na.
+  const today = new Date().toISOString().slice(0, 10);
+  const upcomingEvents = useMemo(
+    () =>
+      initialEvents
+        .filter((event) => event.values.date >= today)
+        .sort((a, b) => a.values.date.localeCompare(b.values.date)),
+    [initialEvents, today],
+  );
+  const hasUpcoming = upcomingEvents.length > 0;
+  const baseEvents = useMemo(
+    () =>
+      hasUpcoming
+        ? upcomingEvents
+        : [...initialEvents].sort((a, b) =>
+            b.values.date.localeCompare(a.values.date),
+          ),
+    [hasUpcoming, upcomingEvents, initialEvents],
+  );
+
+  // Category tile: shudhu jekhane real event ache, real count shoho.
+  const categoryTiles = useMemo(
+    () =>
+      eventCategories
+        .map((category) => ({
+          ...category,
+          count: baseEvents.filter(
+            (event) => event.values.categoryId === category.id,
+          ).length,
+        }))
+        .filter((category) => category.count > 0),
+    [baseEvents],
+  );
+
   const availableCities = useMemo(() => {
     const citySet = new Set<string>();
-    for (const event of initialEvents) {
-      const city = event.values.city?.trim();
-      if (city) {
-        citySet.add(city);
-      }
+    for (const event of baseEvents) {
+      const city = event.values.city.trim();
+      // Junk lomba city bad — shudhu real city name.
+      if (city && city.length <= 40) citySet.add(city);
     }
     return Array.from(citySet).sort();
-  }, [initialEvents]);
+  }, [baseEvents]);
 
-  // Compute filtered and sorted events
+  // Instant filter — cached data thekei, extra fetch na, tai fast.
   const filteredEvents = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-
-    const filtered = initialEvents.filter((event) => {
-      // 1. Text Search across Title, City, Venue, and Description
-      if (query.length > 0) {
-        const titleMatch = event.values.title.toLowerCase().includes(query);
-        const cityMatch = event.values.city.toLowerCase().includes(query);
-        const venueMatch = event.values.venue.toLowerCase().includes(query);
-        const descMatch = event.values.description.toLowerCase().includes(query);
-        const catMatch = getEventCategoryLabel(event.values.categoryId)
-          .toLowerCase()
-          .includes(query);
-
-        if (!titleMatch && !cityMatch && !venueMatch && !descMatch && !catMatch) {
-          return false;
-        }
+    return baseEvents.filter((event) => {
+      if (query) {
+        const haystack = [
+          event.values.title,
+          event.values.city,
+          event.values.venue,
+          event.values.description,
+          getEventCategoryLabel(event.values.categoryId),
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!haystack.includes(query)) return false;
       }
-
-      // 2. Category Filter
-      if (selectedCategory !== "all" && event.values.categoryId !== selectedCategory) {
+      if (
+        selectedCategory !== "all" &&
+        event.values.categoryId !== selectedCategory
+      ) {
         return false;
       }
-
-      // 3. City Filter
-      if (selectedCity !== "all" && event.values.city.toLowerCase() !== selectedCity.toLowerCase()) {
+      if (
+        selectedCity !== "all" &&
+        event.values.city.trim().toLowerCase() !== selectedCity.toLowerCase()
+      ) {
         return false;
       }
-
       return true;
     });
+  }, [baseEvents, searchQuery, selectedCategory, selectedCity]);
 
-    // 4. Sorting logic
-    return filtered.sort((a, b) => {
-      if (sortBy === "date") {
-        // Earliest upcoming date first
-        return a.values.date.localeCompare(b.values.date);
-      }
-      if (sortBy === "latest") {
-        // Most recently added event first (using MongoDB ObjectId timestamp)
-        return getEventTimestamp(b) - getEventTimestamp(a);
-      }
-      if (sortBy === "capacity") {
-        // Highest capacity first
-        const capA = Number(a.values.capacity) || 0;
-        const capB = Number(b.values.capacity) || 0;
-        return capB - capA;
-      }
-      return 0;
-    });
-  }, [initialEvents, searchQuery, selectedCategory, selectedCity, sortBy]);
+  const totalPages = Math.max(1, Math.ceil(filteredEvents.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageEvents = filteredEvents.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  );
 
   const hasActiveFilters =
     searchQuery.trim().length > 0 ||
     selectedCategory !== "all" ||
-    selectedCity !== "all" ||
-    sortBy !== "date";
+    selectedCity !== "all";
 
   const resetFilters = () => {
     setSearchQuery("");
     setSelectedCategory("all");
     setSelectedCity("all");
-    setSortBy("date");
+    setPage(1);
   };
 
+  const pickCategory = (categoryId: string) => {
+    setSelectedCategory((current) =>
+      current === categoryId ? "all" : categoryId,
+    );
+    setPage(1);
+  };
+
+  const scrollToResults = () => {
+    resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const goToPage = (nextPage: number) => {
+    setPage(nextPage);
+    scrollToResults();
+  };
+
+  const inputStyles =
+    "h-12 w-full rounded-full border border-line bg-surface text-sm text-ink shadow-sm shadow-forest/5 outline-none transition placeholder:text-stone/70 focus:border-leaf focus:ring-2 focus:ring-leaf/25";
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-      {/* Header Section */}
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="inline-flex items-center gap-2 rounded-full border border-brand/20 bg-brand/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-brand">
-            <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
-            Community Events Explorer
-          </p>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl lg:text-5xl">
-            Upcoming Events
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-ink/65 sm:text-base">
-            Find meaningful volunteer activities near you. Filter by cause, location,
-            or date, and sign up to support your local community.
-          </p>
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      {/* Search bar — type korlei instant filter, button results-e niye jay. */}
+      <section
+        aria-label="Search and filter events"
+        className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_auto]"
+      >
+        <div className="relative">
+          <label htmlFor={searchInputId} className="sr-only">
+            Search events
+          </label>
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone"
+          />
+          <input
+            id={searchInputId}
+            type="search"
+            value={searchQuery}
+            onChange={(event) => {
+              setSearchQuery(event.target.value);
+              setPage(1);
+            }}
+            placeholder="Search events..."
+            className={`${inputStyles} pl-11 pr-10`}
+          />
+          {searchQuery ? (
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              aria-label="Clear search"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-stone transition hover:bg-cream hover:text-ink dark:hover:bg-surface"
+            >
+              <X aria-hidden="true" className="h-4 w-4" />
+            </button>
+          ) : null}
         </div>
 
-        <Link
-          href="/create-event"
-          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand/20 transition hover:-translate-y-0.5 hover:bg-brand/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 motion-reduce:transform-none"
-        >
-          <CalendarPlus aria-hidden="true" className="h-4 w-4" />
-          Create an event
-        </Link>
-      </header>
+        <div className="relative">
+          <label htmlFor={categorySelectId} className="sr-only">
+            Category
+          </label>
+          <LayoutGrid
+            aria-hidden="true"
+            className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone"
+          />
+          <select
+            id={categorySelectId}
+            value={selectedCategory}
+            onChange={(event) => {
+              setSelectedCategory(event.target.value);
+              setPage(1);
+            }}
+            className={`${inputStyles} appearance-none pl-11 pr-10 font-medium`}
+          >
+            <option value="all">All Categories</option>
+            {categoryTiles.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.label} ({category.count})
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            aria-hidden="true"
+            className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone"
+          />
+        </div>
 
-      {/* Filter and Search Control Bar */}
-      <section
-        aria-label="Filter events"
-        className="mt-8 rounded-3xl border border-ink/10 bg-surface p-4 shadow-sm shadow-navy/5 sm:p-6"
-      >
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {/* Text Search Input (Title, Venue, City) */}
-          <div className="flex flex-col">
-            <label
-              htmlFor={searchInputId}
-              className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink/45"
+        <div className="relative">
+          <label htmlFor={locationSelectId} className="sr-only">
+            Location
+          </label>
+          <MapPin
+            aria-hidden="true"
+            className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone"
+          />
+          <select
+            id={locationSelectId}
+            value={selectedCity}
+            onChange={(event) => {
+              setSelectedCity(event.target.value);
+              setPage(1);
+            }}
+            className={`${inputStyles} appearance-none pl-11 pr-10 font-medium`}
+          >
+            <option value="all">All Locations</option>
+            {availableCities.map((city) => (
+              <option key={city} value={city}>
+                {city}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            aria-hidden="true"
+            className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone"
+          />
+        </div>
+
+        <button
+          type="button"
+          onClick={scrollToResults}
+          className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-gold px-6 text-sm font-bold text-forest-deep shadow-lg shadow-gold/25 transition hover:bg-[#f0c678] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf focus-visible:ring-offset-2 sm:col-span-2 lg:col-span-1"
+        >
+          Search Events
+          <ArrowRight
+            aria-hidden="true"
+            className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none"
+          />
+        </button>
+      </section>
+
+      {/* Browse by Category — real count shoho icon tile. */}
+      {categoryTiles.length > 0 ? (
+        <section aria-labelledby="browse-category-heading" className="mt-12">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2
+                id="browse-category-heading"
+                className="font-serif text-3xl tracking-tight text-ink sm:text-4xl"
+              >
+                Browse by <span className="italic text-leaf dark:text-moss">Category</span>
+              </h2>
+              <p className="mt-1.5 text-sm text-stone">
+                Find events that match your interests.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory("all");
+                setPage(1);
+              }}
+              className="group inline-flex items-center gap-1.5 text-sm font-bold text-leaf transition hover:text-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf dark:text-moss"
             >
-              Search
-            </label>
-            <div className="relative mt-1.5 flex items-center">
-              <Search
+              View All Categories
+              <ArrowRight
                 aria-hidden="true"
-                className="pointer-events-none absolute left-3.5 h-4 w-4 text-ink/40"
+                className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none"
               />
-              <input
-                id={searchInputId}
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search title, venue, or city..."
-                className="h-11 w-full rounded-2xl border border-ink/15 bg-canvas pl-10 pr-9 text-sm text-ink outline-none transition placeholder:text-ink/35 focus:border-brand focus:ring-2 focus:ring-brand/20"
-              />
-              {searchQuery ? (
+            </button>
+          </div>
+
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {categoryTiles.map((category) => {
+              const Icon = categoryIcons[category.id] ?? Leaf;
+              const active = selectedCategory === category.id;
+              return (
+                <button
+                  key={category.id}
+                  type="button"
+                  onClick={() => pickCategory(category.id)}
+                  aria-pressed={active}
+                  className={`flex flex-col items-center gap-1.5 rounded-[1.25rem] border px-3 py-5 text-center transition duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf motion-reduce:transform-none ${
+                    active
+                      ? "border-forest bg-forest text-cream shadow-lg shadow-forest/20 dark:border-leaf dark:bg-leaf dark:text-forest-deep"
+                      : "border-line bg-moss/10 text-ink hover:border-leaf/40 hover:bg-moss/20 dark:bg-surface"
+                  }`}
+                >
+                  <Icon
+                    aria-hidden="true"
+                    className={`h-7 w-7 ${active ? "text-gold" : "text-leaf dark:text-moss"}`}
+                  />
+                  <span className="text-sm font-bold leading-tight">
+                    {category.label}
+                  </span>
+                  <span
+                    className={`text-xs font-semibold ${active ? "text-cream/80 dark:text-forest-deep/80" : "text-stone"}`}
+                  >
+                    ({category.count})
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
+
+      {/* Event grid — upcoming thakle upcoming, na thakle honest Recent. */}
+      <section aria-labelledby="events-heading" className="mt-14 pb-16">
+        <div ref={resultsRef} className="scroll-mt-28">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2
+                id="events-heading"
+                className="font-serif text-3xl tracking-tight text-ink sm:text-4xl"
+              >
+                {hasUpcoming ? (
+                  <>
+                    Featured Upcoming{" "}
+                    <span className="italic text-leaf dark:text-moss">Events</span>
+                  </>
+                ) : (
+                  <>
+                    Recent <span className="italic text-leaf dark:text-moss">Events</span>
+                  </>
+                )}
+              </h2>
+              <p className="mt-1.5 max-w-xl text-sm leading-6 text-stone">
+                {hasUpcoming
+                  ? "Join these exciting events and make a difference."
+                  : "No upcoming events are scheduled right now — here is what our community did recently. Create the next one!"}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-xs font-semibold text-stone">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-leaf" />
+                Showing {filteredEvents.length} of {baseEvents.length}{" "}
+                {baseEvents.length === 1 ? "event" : "events"}
+              </p>
+              {hasActiveFilters ? (
                 <button
                   type="button"
-                  onClick={() => setSearchQuery("")}
-                  aria-label="Clear search"
-                  className="absolute right-3 rounded-full p-1 text-ink/40 hover:bg-surface hover:text-ink"
+                  onClick={resetFilters}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-1.5 text-xs font-semibold text-stone transition hover:border-leaf/50 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf"
                 >
-                  <X aria-hidden="true" className="h-3.5 w-3.5" />
+                  <RotateCcw aria-hidden="true" className="h-3.5 w-3.5 text-leaf" />
+                  Clear filters
                 </button>
               ) : null}
             </div>
           </div>
-
-          {/* Category Dropdown */}
-          <div className="flex flex-col">
-            <label
-              htmlFor={categorySelectId}
-              className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink/45"
-            >
-              Category
-            </label>
-            <div className="relative mt-1.5">
-              <Filter
-                aria-hidden="true"
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40"
-              />
-              <select
-                id={categorySelectId}
-                value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                className="h-11 w-full appearance-none rounded-2xl border border-ink/15 bg-canvas pl-10 pr-10 text-sm font-medium text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
-              >
-                <option value="all">All Causes</option>
-                {eventCategories.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.label}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                aria-hidden="true"
-                className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40"
-              />
-            </div>
-          </div>
-
-          {/* City Dropdown */}
-          <div className="flex flex-col">
-            <label
-              htmlFor={locationSelectId}
-              className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink/45"
-            >
-              Location
-            </label>
-            <div className="relative mt-1.5">
-              <MapPin
-                aria-hidden="true"
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40"
-              />
-              <select
-                id={locationSelectId}
-                value={selectedCity}
-                onChange={(e) => setSelectedCity(e.target.value)}
-                className="h-11 w-full appearance-none rounded-2xl border border-ink/15 bg-canvas pl-10 pr-10 text-sm font-medium text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
-              >
-                <option value="all">All Cities</option>
-                {availableCities.map((city) => (
-                  <option key={city} value={city}>
-                    {city}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                aria-hidden="true"
-                className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40"
-              />
-            </div>
-          </div>
-
-          {/* Sort By Dropdown */}
-          <div className="flex flex-col">
-            <label
-              htmlFor={sortSelectId}
-              className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink/45"
-            >
-              Sort By
-            </label>
-            <div className="relative mt-1.5">
-              <ArrowUpDown
-                aria-hidden="true"
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40"
-              />
-              <select
-                id={sortSelectId}
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as SortOption)}
-                className="h-11 w-full appearance-none rounded-2xl border border-ink/15 bg-canvas pl-10 pr-10 text-sm font-medium text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
-              >
-                <option value="date">Upcoming Date (Earliest)</option>
-                <option value="latest">Newly Added</option>
-                <option value="capacity">Volunteer Capacity (High to Low)</option>
-              </select>
-              <ChevronDown
-                aria-hidden="true"
-                className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40"
-              />
-            </div>
-          </div>
         </div>
 
-        {/* Quick Category Chips for Fast Filtering */}
-        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-4">
-          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink/40">
-            Causes:
-          </span>
-          <button
-            type="button"
-            onClick={() => setSelectedCategory("all")}
-            className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold transition ${
-              selectedCategory === "all"
-                ? "border-brand bg-brand text-white"
-                : "border-ink/15 bg-canvas text-ink/60 hover:border-brand/40 hover:text-ink"
-            }`}
-          >
-            All Causes
-          </button>
-          {eventCategories.map((cat) => {
-            const active = selectedCategory === cat.id;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setSelectedCategory(active ? "all" : cat.id)}
-                className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold transition ${
-                  active
-                    ? "border-brand bg-brand text-white"
-                    : "border-ink/15 bg-canvas text-ink/60 hover:border-brand/40 hover:text-ink"
-                }`}
-              >
-                {cat.label}
-              </button>
-            );
-          })}
-        </div>
-      </section>
+        {pageEvents.length > 0 ? (
+          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {pageEvents.map((event) => (
+              <UpcomingEventsCard key={event._id} event={event} />
+            ))}
+          </div>
+        ) : baseEvents.length === 0 ? (
+          <div className="mt-10 rounded-[2.5rem] border border-dashed border-line bg-surface p-10 text-center sm:p-16">
+            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-moss/15 text-leaf dark:text-moss">
+              <CalendarDays aria-hidden="true" className="h-8 w-8" />
+            </span>
+            <h3 className="mt-5 font-serif text-3xl tracking-tight text-ink">
+              No events yet
+            </h3>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-stone">
+              There are no volunteer events listed yet. Be the first to inspire
+              change in your neighbourhood!
+            </p>
+            <Link
+              href="/create-event"
+              className="mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-bold text-forest-deep shadow-lg shadow-gold/25 transition hover:bg-[#f0c678]"
+            >
+              <CalendarPlus aria-hidden="true" className="h-4 w-4" />
+              Create your first event
+            </Link>
+          </div>
+        ) : (
+          <div className="mt-10 rounded-[2.5rem] border border-dashed border-line bg-surface p-10 text-center sm:p-16">
+            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-moss/15 text-leaf dark:text-moss">
+              <SearchX aria-hidden="true" className="h-8 w-8" />
+            </span>
+            <h3 className="mt-5 font-serif text-3xl tracking-tight text-ink">
+              No events match your search
+            </h3>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-stone">
+              Try a different keyword, category, or location — or clear the
+              filters to see everything.
+            </p>
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="mt-6 inline-flex items-center justify-center gap-2 rounded-full border border-line bg-canvas px-6 py-3 text-sm font-bold text-ink transition hover:border-leaf hover:text-leaf"
+            >
+              <RotateCcw aria-hidden="true" className="h-4 w-4" />
+              Reset all filters
+            </button>
+          </div>
+        )}
 
-      {/* Results Count & Clear Filters Banner */}
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <p className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-surface px-4 py-1.5 text-xs font-semibold text-ink/65">
-          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-brand" />
-          Showing {filteredEvents.length} of {initialEvents.length}{" "}
-          {initialEvents.length === 1 ? "upcoming event" : "upcoming events"}
-        </p>
-
-        {hasActiveFilters ? (
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 bg-surface px-4 py-1.5 text-xs font-semibold text-ink/65 transition hover:border-brand/40 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+        {/* Pagination — 9 tar beshi event thaklei dekhay, dead control na. */}
+        {totalPages > 1 ? (
+          <nav
+            aria-label="Event pages"
+            className="mt-10 flex items-center justify-center gap-2"
           >
-            <RotateCcw aria-hidden="true" className="h-3.5 w-3.5 text-brand" />
-            Clear all filters
-          </button>
+            <button
+              type="button"
+              onClick={() => goToPage(currentPage - 1)}
+              disabled={currentPage === 1}
+              aria-label="Previous page"
+              className="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface text-ink transition enabled:hover:border-leaf/50 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf"
+            >
+              <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+            </button>
+            {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+              (pageNumber) => (
+                <button
+                  key={pageNumber}
+                  type="button"
+                  onClick={() => goToPage(pageNumber)}
+                  aria-current={pageNumber === currentPage ? "page" : undefined}
+                  className={`h-10 min-w-10 rounded-lg px-3 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf ${
+                    pageNumber === currentPage
+                      ? "bg-forest text-cream shadow-md shadow-forest/20 dark:bg-leaf dark:text-forest-deep"
+                      : "border border-line bg-surface text-ink hover:border-leaf/50"
+                  }`}
+                >
+                  {pageNumber}
+                </button>
+              ),
+            )}
+            <button
+              type="button"
+              onClick={() => goToPage(currentPage + 1)}
+              disabled={currentPage === totalPages}
+              aria-label="Next page"
+              className="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface text-ink transition enabled:hover:border-leaf/50 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf"
+            >
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </button>
+          </nav>
         ) : null}
-      </div>
-
-      {/* Event Cards Grid or Empty State */}
-      {filteredEvents.length > 0 ? (
-        <div className="mt-7 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredEvents.map((event) => (
-            <UpcomingEventsCard key={event._id} event={event} />
-          ))}
-        </div>
-      ) : initialEvents.length === 0 ? (
-        /* Empty State: No events exist on the platform yet */
-        <div className="mt-10 rounded-[2.5rem] border border-dashed border-ink/15 bg-surface p-10 text-center sm:p-16">
-          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-brand/10 text-brand">
-            <CalendarDays aria-hidden="true" className="h-8 w-8" />
-          </span>
-          <h2 className="mt-5 text-2xl font-bold tracking-tight text-ink">
-            No upcoming events found
-          </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-ink/60">
-            There are no upcoming volunteer events scheduled yet. Be the first to
-            inspire change in your neighbourhood!
-          </p>
-          <Link
-            href="/create-event"
-            className="mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-brand/20 transition hover:bg-brand/90"
-          >
-            <CalendarPlus aria-hidden="true" className="h-4 w-4" />
-            Create your first event
-          </Link>
-        </div>
-      ) : (
-        /* Empty State: Filters produced no matches */
-        <div className="mt-10 rounded-[2.5rem] border border-dashed border-ink/15 bg-surface p-10 text-center sm:p-16">
-          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-brand/10 text-brand">
-            <SearchX aria-hidden="true" className="h-8 w-8" />
-          </span>
-          <h2 className="mt-5 text-2xl font-bold tracking-tight text-ink">
-            No events match your criteria
-          </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-ink/60">
-            We couldn&apos;t find any events matching your selected filters. Try searching
-            for a different keyword or clearing your filters.
-          </p>
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="mt-6 inline-flex items-center justify-center gap-2 rounded-full border border-ink/20 bg-canvas px-6 py-3 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand"
-          >
-            <RotateCcw aria-hidden="true" className="h-4 w-4" />
-            Reset all filters
-          </button>
-        </div>
-      )}
+      </section>
     </div>
   );
 };

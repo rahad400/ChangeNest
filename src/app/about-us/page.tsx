@@ -7,7 +7,6 @@ import {
   Check,
   ChevronRight,
   Eye,
-  Heart,
   HeartHandshake,
   Home,
   LayoutGrid,
@@ -22,7 +21,7 @@ import activityGarden from "@/app/assets/home/activity-garden.jpg";
 import eventCommunity from "@/app/assets/home/event-community.jpg";
 // About hero: volunteers tree planting (Pexels, free license).
 const heroImage =
-  "https://images.pexels.com/photos/5029929/pexels-photo-5029929.jpeg?auto=compress&cs=tinysrgb&w=1200";
+  "https://images.pexels.com/photos/5029929/pexels-photo-5029929.jpeg?auto=compress&cs=tinysrgb&w=1600";
 import { fetchAllEvents } from "@/app/lib/events";
 import FinalCta from "@/components/home/FinalCta";
 import HowItWorks from "@/components/home/HowItWorks";
@@ -31,8 +30,6 @@ import { getHomeStats } from "@/components/home/stats";
 import {
   arrowStyles,
   cardStyles,
-  primaryButtonStyles,
-  secondaryButtonStyles,
 } from "@/components/home/ui";
 
 export const metadata: Metadata = {
@@ -112,108 +109,60 @@ export default async function AboutUsPage() {
 
   return (
     <main className="home-theme bg-canvas">
-      {/* Hero: badge, serif headline, arch photo, floating pill tag. */}
-      <section aria-labelledby="about-heading" className="relative overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-32 top-24 h-72 w-72 rounded-full bg-moss/15 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-gold/15 blur-3xl"
-        />
-
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-14 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-8 lg:pb-20 lg:pt-20">
-          <div className="max-w-2xl">
-            <p className="rise-in inline-flex items-center gap-2 rounded-full border border-leaf/25 bg-surface px-4 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-leaf shadow-sm shadow-forest/5 dark:text-moss">
-              <Sprout aria-hidden="true" className="h-3.5 w-3.5" />
-              About ChangeNest
+      {/* Split banner — Rahad er screenshot er moto: left dark panel, right photo. */}
+      <section aria-labelledby="about-heading" className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+        <div className="rise-in grid overflow-hidden rounded-[2rem] bg-forest-deep shadow-xl shadow-forest/20 lg:grid-cols-2">
+          <div className="relative flex flex-col justify-center px-6 py-12 sm:px-10 lg:py-16">
+            <span aria-hidden="true" className="pointer-events-none absolute -left-16 -top-16 h-56 w-56 rounded-full border border-cream/10" />
+            <span aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-10 h-64 w-64 rounded-full border border-cream/10" />
+            <p className="relative inline-flex w-fit items-center gap-2 rounded-full bg-leaf px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-white">
+              <Check aria-hidden="true" className="h-3.5 w-3.5" />
+              Our Story
             </p>
-
-            <h1
-              id="about-heading"
-              className="rise-in mt-6 font-serif text-5xl font-normal leading-[1.05] tracking-tight text-ink [animation-delay:80ms] sm:text-6xl lg:text-7xl"
-            >
+            <h1 id="about-heading" className="relative mt-5 font-serif text-5xl leading-[1.05] tracking-tight text-cream sm:text-6xl">
               Together, We Can Make a{" "}
-              <span className="italic text-ochre dark:text-gold">Difference.</span>
+              <span className="italic text-moss">Difference.</span>
             </h1>
-
-            <p className="rise-in mt-6 max-w-xl text-base leading-7 text-stone [animation-delay:160ms] sm:text-lg sm:leading-8">
-              ChangeNest connects passionate people with meaningful causes.
-              We believe small actions, when done together, create lasting
-              change for our communities and the planet.
+            <p className="relative mt-4 max-w-md text-sm leading-7 text-cream/85 sm:text-base">
+              We believe <strong className="font-bold text-cream">every small action</strong> has the power
+              to create meaningful change in our communities.
             </p>
-
-            <div className="rise-in mt-8 flex flex-col gap-3 [animation-delay:240ms] sm:flex-row">
-              <Link href="/upcoming-event" className={primaryButtonStyles}>
-                Explore Events
-                <ArrowRight aria-hidden="true" className={arrowStyles} />
-              </Link>
-              <Link href="/contact" className={secondaryButtonStyles}>
-                Contact Us
+            <div className="relative mt-7">
+              <Link
+                href="#mission"
+                className="group inline-flex items-center gap-2 rounded-full bg-moss px-6 py-3.5 text-sm font-bold text-forest-deep shadow-lg shadow-moss/25 transition hover:-translate-y-0.5 hover:bg-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream motion-reduce:transform-none"
+              >
+                Explore Our Mission
                 <ArrowRight aria-hidden="true" className={arrowStyles} />
               </Link>
             </div>
-
-            <nav aria-label="Breadcrumb" className="mt-8">
-              <ol className="flex items-center gap-1.5 text-sm font-semibold text-stone">
+            <nav aria-label="Breadcrumb" className="relative mt-8">
+              <ol className="flex items-center gap-1.5 text-sm font-semibold text-cream/70">
                 <li>
-                  <Link
-                    href="/"
-                    className="inline-flex items-center gap-1.5 transition hover:text-leaf focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf dark:hover:text-moss"
-                  >
+                  <Link href="/" className="inline-flex items-center gap-1.5 transition hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
                     <Home aria-hidden="true" className="h-4 w-4" />
                     Home
                   </Link>
                 </li>
-                <li aria-hidden="true">
-                  <ChevronRight className="h-4 w-4" />
-                </li>
-                <li aria-current="page" className="text-ochre dark:text-gold">
-                  About
-                </li>
+                <li aria-hidden="true"><ChevronRight className="h-4 w-4" /></li>
+                <li aria-current="page" className="text-gold">About</li>
               </ol>
             </nav>
           </div>
 
-          <div className="relative mx-auto w-full max-w-xl">
-            <div className="relative aspect-[4/3.4] overflow-hidden rounded-t-[999px] rounded-b-[2rem] shadow-2xl shadow-forest/20 ring-1 ring-line sm:aspect-[4/3]">
-              <Image
-                src={heroImage}
-                alt="Volunteers planting a young tree together."
-                fill
-                priority
-                sizes="(min-width: 1024px) 45vw, 92vw"
-                className="object-cover"
-              />
-            </div>
-
-            <span className="float-soft absolute left-3 top-10 inline-flex items-center gap-2.5 rounded-2xl bg-surface/95 px-4 py-3 shadow-xl shadow-forest/15 backdrop-blur sm:-left-4">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-moss/15 text-leaf dark:text-moss">
-                <Heart aria-hidden="true" className="h-4.5 w-4.5" />
-              </span>
-              <span>
-                <span className="block text-sm font-bold text-ink">Caring</span>
-                <span className="block text-xs text-stone">Real impact</span>
-              </span>
-            </span>
-
-            <span className="float-soft absolute -bottom-5 right-3 inline-flex items-center gap-2.5 rounded-2xl bg-surface/95 px-4 py-3 shadow-xl shadow-forest/15 backdrop-blur [animation-delay:1.2s] sm:-right-2">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gold/20 text-ochre dark:text-gold">
-                <UsersRound aria-hidden="true" className="h-4.5 w-4.5" />
-              </span>
-              <span>
-                <span className="block text-sm font-bold text-ink">Community</span>
-                <span className="block text-xs text-stone">
-                  {failed
-                    ? "Volunteers across Bangladesh"
-                    : `${stats.totalEvents} events listed so far`}
-                </span>
-              </span>
-            </span>
-
+          <div className="relative min-h-80 lg:min-h-full">
+            <Image
+              src={heroImage}
+              alt="Volunteers planting a young tree together."
+              fill
+              priority
+              quality={75}
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="object-cover"
+            />
+            <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-forest-deep/50 via-transparent to-transparent" />
             {!failed ? (
-              <div className="absolute -bottom-5 left-3 rounded-2xl bg-surface/95 px-5 py-4 shadow-xl shadow-forest/15 backdrop-blur sm:-left-6">
+              <div className="absolute bottom-5 left-5 rounded-2xl bg-surface/95 px-5 py-4 shadow-xl shadow-forest/15 backdrop-blur">
                 <p className="font-serif text-3xl leading-none text-forest dark:text-moss">
                   {stats.volunteerSpots}+
                 </p>
@@ -224,9 +173,10 @@ export default async function AboutUsPage() {
             ) : null}
           </div>
         </div>
+      </section>
 
         {/* Stats strip: home er motoi, real backend data. */}
-        <div className="relative mx-auto max-w-6xl px-4 pb-4 pt-8 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl px-4 pb-4 pt-8 sm:px-6 lg:px-8">
           {failed ? (
             <p className={`${cardStyles} px-6 py-5 text-center text-sm font-semibold text-stone`}>
               Live community numbers are taking a short break — events are
@@ -259,7 +209,6 @@ export default async function AboutUsPage() {
             </dl>
           )}
         </div>
-      </section>
 
       {/* 01 Introduction */}
       <section aria-labelledby="intro-heading" className="py-16 sm:py-20">
@@ -338,7 +287,7 @@ export default async function AboutUsPage() {
       </section>
 
       {/* 02 Mission & Vision */}
-      <section aria-labelledby="purpose-heading" className="pb-16 sm:pb-20">
+      <section id="mission" aria-labelledby="purpose-heading" className="scroll-mt-28 pb-16 sm:pb-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-stretch gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
             <div>
