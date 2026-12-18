@@ -20,7 +20,9 @@ import {
 } from "lucide-react";
 import activityGarden from "@/app/assets/home/activity-garden.jpg";
 import eventCommunity from "@/app/assets/home/event-community.jpg";
-import heroImage from "@/app/assets/home/hero.jpg";
+// About hero: volunteers tree planting (Pexels, free license).
+const heroImage =
+  "https://images.pexels.com/photos/5029929/pexels-photo-5029929.jpeg?auto=compress&cs=tinysrgb&w=1200";
 import { fetchAllEvents } from "@/app/lib/events";
 import FinalCta from "@/components/home/FinalCta";
 import HowItWorks from "@/components/home/HowItWorks";
@@ -178,7 +180,7 @@ export default async function AboutUsPage() {
             <div className="relative aspect-[4/3.4] overflow-hidden rounded-t-[999px] rounded-b-[2rem] shadow-2xl shadow-forest/20 ring-1 ring-line sm:aspect-[4/3]">
               <Image
                 src={heroImage}
-                alt="Volunteers working together at a community event."
+                alt="Volunteers planting a young tree together."
                 fill
                 priority
                 sizes="(min-width: 1024px) 45vw, 92vw"
